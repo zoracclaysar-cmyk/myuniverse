@@ -1,0 +1,6 @@
+{
+  "name": "Loopy Love Envelope",
+  "description": "A pastel Loopy-themed animated envelope with swirling looping patterns, dancing Loopy emoticons, and a sweet daily care note.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
