@@ -1,26 +1,24 @@
 import { useState } from 'react';
 import { Heart } from 'lucide-react';
-import type { LoopyEmoticon } from '../data/emoticons';
+import type { KuromiEmoticon } from '../data/emoticons';
 
-interface LoopyStickerProps {
-  emoticon: LoopyEmoticon;
+interface KuromiStickerProps {
+  emoticon: KuromiEmoticon;
   size?: number;
   interactive?: boolean;
-  animated?: boolean;
-  showLabel?: boolean;
-  onCelebrate?: (emoticon: LoopyEmoticon) => void;
+  stickerBadge?: boolean;
+  onCelebrate?: (emoticon: KuromiEmoticon) => void;
   className?: string;
 }
 
-export function LoopySticker({
+export function KuromiSticker({
   emoticon,
-  size = 76,
+  size = 64,
   interactive = true,
-  animated = true,
-  showLabel = false,
+  stickerBadge = false,
   onCelebrate,
   className = '',
-}: LoopyStickerProps) {
+}: KuromiStickerProps) {
   const [failed, setFailed] = useState(false);
   const [bursting, setBursting] = useState(false);
 
@@ -32,7 +30,6 @@ export function LoopySticker({
   const handleClick = () => {
     if (!interactive) return;
     setBursting(false);
-    // Allow CSS pop-spin keyframe to restart on repeated taps
     window.requestAnimationFrame(() => {
       setBursting(true);
       onCelebrate?.(emoticon);
@@ -40,23 +37,23 @@ export function LoopySticker({
     window.setTimeout(() => setBursting(false), 680);
   };
 
-  const danceClass = bursting ? 'dance-burst' : animated ? `dance-${emoticon.dance}` : '';
+  const danceClass = bursting ? 'dance-burst' : `dance-${emoticon.dance}`;
 
-  const frame = (
+  const visual = (
     <span
-      className={`relative block overflow-hidden rounded-full border-[3px] border-white shadow-[0_10px_24px_-10px_rgba(120,38,76,0.34)] transition-transform duration-200 ${
-        interactive ? 'group-hover:scale-105 group-active:scale-95' : ''
-      }`}
+      className={`relative block overflow-hidden transition-transform duration-200 ${
+        stickerBadge
+          ? 'rounded-full border-2 border-white bg-white shadow-[0_10px_22px_-10px_rgba(46,38,56,0.28)] ring-1 ring-[#DDD0EE]'
+          : 'rounded-2xl'
+      } ${interactive ? 'group-hover:scale-110 group-active:scale-95' : ''}`}
       style={{
         width: size,
         height: size,
-        backgroundColor: emoticon.bgTint,
-        boxShadow: `0 0 0 2px ${emoticon.ringColor}40, 0 10px 22px -10px rgba(120,38,76,0.32)`,
       }}
     >
       {failed ? (
-        <span className="flex h-full w-full items-center justify-center text-[#A62C5C]">
-          <Heart className="h-1/2 w-1/2 fill-current opacity-80" />
+        <span className="flex h-full w-full items-center justify-center rounded-full bg-[#F3E9FA] text-[#DF6FAE]">
+          <Heart className="h-1/2 w-1/2 fill-current" />
         </span>
       ) : (
         <img
@@ -65,14 +62,15 @@ export function LoopySticker({
           referrerPolicy="no-referrer"
           draggable={false}
           onError={() => setFailed(true)}
-          className="pointer-events-none absolute max-w-none select-none"
+          className={`pointer-events-none absolute max-w-none select-none ${
+            stickerBadge ? '' : 'mix-blend-multiply'
+          }`}
           style={{
             width: `${imgWidthPct}%`,
             height: `${imgHeightPct}%`,
             left: `${leftPct}%`,
             top: `${topPct}%`,
-            transformOrigin: `${emoticon.cx}% ${emoticon.cy}%`,
-            transform: `rotate(${emoticon.rotateDeg}deg)`,
+            filter: 'contrast(1.04) brightness(1.03)',
           }}
         />
       )}
@@ -82,11 +80,11 @@ export function LoopySticker({
   if (!interactive) {
     return (
       <span
-        className={`inline-flex flex-col items-center ${danceClass} ${className}`}
+        className={`inline-flex items-center justify-center ${danceClass} ${className}`}
         style={{ animationDelay: `${emoticon.delaySec}s` }}
         title={emoticon.label}
       >
-        {frame}
+        {visual}
       </span>
     );
   }
@@ -95,9 +93,9 @@ export function LoopySticker({
     <button
       type="button"
       onClick={handleClick}
-      aria-label={`Make ${emoticon.label} Loopy dance — ${emoticon.moodNote}`}
+      aria-label={`Make ${emoticon.label} Kuromi dance`}
       title={`${emoticon.label}: ${emoticon.moodNote}`}
-      className={`group relative inline-flex flex-col items-center gap-1.5 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#A62C5C] ${className}`}
+      className={`group relative inline-flex items-center justify-center rounded-2xl p-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E2638] ${className}`}
     >
       <span
         className={danceClass}
@@ -105,13 +103,8 @@ export function LoopySticker({
           animationDelay: bursting ? '0s' : `${emoticon.delaySec}s`,
         }}
       >
-        {frame}
+        {visual}
       </span>
-      {showLabel && (
-        <span className="whitespace-nowrap text-[11px] font-medium tracking-tight text-[#5E2D43]">
-          {emoticon.label}
-        </span>
-      )}
     </button>
   );
 }

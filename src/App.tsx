@@ -1,24 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Image as ImageIcon, Pause, Play } from 'lucide-react';
 import { EnvelopeStage } from './components/EnvelopeStage';
-import { GalleryModal } from './components/GalleryModal';
 import { HeartBurst, type BurstEvent } from './components/HeartBurst';
 import { LetterCard } from './components/LetterCard';
 import { SwirlingPatternBg } from './components/SwirlingPatternBg';
-import type { LoopyEmoticon } from './data/emoticons';
+import type { KuromiEmoticon } from './data/emoticons';
 import {
   LOOP_PATTERNS,
-  calculateCareStreak,
-  formatDateKey,
   getPatternById,
   selectNextPattern,
-  toggleCareDate,
   type PatternId,
 } from './utils/patterns';
 
-const STORAGE_KEY_PATTERN = 'loopy_envelope_last_pattern';
-const STORAGE_KEY_OPENS = 'loopy_envelope_open_count';
-const STORAGE_KEY_CARE_DATES = 'loopy_envelope_care_dates';
+const STORAGE_KEY_PATTERN = 'kuromi_envelope_last_pattern';
+const STORAGE_KEY_OPENS = 'kuromi_envelope_open_count';
 
 function readInitialPattern(): PatternId {
   try {
@@ -42,41 +36,16 @@ function readInitialOpenCount(): number {
   }
 }
 
-function readInitialCareDates(): string[] {
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY_CARE_DATES);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.filter((x) => typeof x === 'string') : [];
-  } catch {
-    return [];
-  }
-}
-
 export default function App() {
   const [phase, setPhase] = useState<'sealed' | 'opening' | 'opened'>('sealed');
   const [patternId, setPatternId] = useState<PatternId>(() => readInitialPattern());
   const [openCount, setOpenCount] = useState<number>(() => readInitialOpenCount());
-  const [careDates, setCareDates] = useState<string[]>(() => readInitialCareDates());
   const [transitionKey, setTransitionKey] = useState(1);
-  const [motionPaused, setMotionPaused] = useState(false);
-  const [galleryOpen, setGalleryOpen] = useState(false);
   const [burst, setBurst] = useState<BurstEvent | null>(null);
   const burstSeq = useRef(1);
   const openTimerRef = useRef<number | null>(null);
 
-  const todayKey = useMemo(() => formatDateKey(new Date()), []);
-  const takenToday = careDates.includes(todayKey);
-  const careStreak = useMemo(
-    () => calculateCareStreak(careDates, todayKey),
-    [careDates, todayKey]
-  );
-
   const currentPattern = useMemo(() => getPatternById(patternId), [patternId]);
-  const upcomingPattern = useMemo(
-    () => selectNextPattern(patternId, 1),
-    [patternId]
-  );
 
   useEffect(() => {
     try {
@@ -95,14 +64,6 @@ export default function App() {
   }, [openCount]);
 
   useEffect(() => {
-    try {
-      window.localStorage.setItem(STORAGE_KEY_CARE_DATES, JSON.stringify(careDates));
-    } catch {
-      // Ignore storage access errors
-    }
-  }, [careDates]);
-
-  useEffect(() => {
     return () => {
       if (openTimerRef.current !== null) {
         window.clearTimeout(openTimerRef.current);
@@ -118,17 +79,16 @@ export default function App() {
   const handleOpenEnvelope = () => {
     if (phase !== 'sealed') return;
 
-    // Pick a brand-new looping pattern guaranteed different from the previous open
     const nextPattern = selectNextPattern(patternId, 1);
     setPatternId(nextPattern.id);
     setOpenCount((prev) => prev + 1);
     setTransitionKey((k) => k + 1);
     setPhase('opening');
     triggerBurst([
-      nextPattern.palette.strokePrimary,
-      nextPattern.palette.strokeSecondary,
-      nextPattern.palette.accentDot,
-      '#F5C469',
+      '#DF6FAE',
+      '#9B7BC8',
+      '#2E2638',
+      '#F3C3DE',
     ]);
 
     openTimerRef.current = window.setTimeout(() => {
@@ -152,130 +112,47 @@ export default function App() {
     triggerBurst([
       nextPattern.palette.strokePrimary,
       nextPattern.palette.strokeSecondary,
-      nextPattern.palette.accentDot,
+      '#2E2638',
     ]);
   };
 
-  const handleToggleMedicine = () => {
-    const wasTaken = careDates.includes(todayKey);
-    setCareDates((prev) => toggleCareDate(prev, todayKey));
-    if (!wasTaken) {
-      triggerBurst(['#4CB58F', '#E96F9D', '#F5C469', '#BFA8F0']);
-    }
-  };
-
-  const handleEmoticonCelebrate = (emoticon: LoopyEmoticon) => {
-    triggerBurst([emoticon.ringColor, '#F29CBE', '#F5C469', '#C6B0F2']);
+  const handleEmoticonCelebrate = (emoticon: KuromiEmoticon) => {
+    triggerBurst([emoticon.accentColor, '#F2A3CE', '#B49ADF', '#2E2638']);
   };
 
   return (
     <div
-      className={`relative min-h-screen w-full overflow-x-hidden text-[#4A1D32] ${
-        motionPaused ? 'motion-paused' : ''
-      }`}
+      className="relative flex min-h-screen w-full items-center justify-center overflow-x-hidden text-[#2B2333]"
       data-envelope-state={phase}
     >
-      {/* Dynamic swirling pastel looping SVG backdrop */}
+      {/* Swirling pastel Kuromi looping SVG backdrop */}
       <SwirlingPatternBg
         pattern={currentPattern}
         transitionKey={transitionKey}
         isOpen={phase !== 'sealed'}
       />
 
-      {/* Top minimal 3-zone header */}
-      <header className="relative z-20 mx-auto flex w-full max-w-[1160px] items-center justify-between gap-4 px-5 py-4 sm:px-8">
-        <a
-          href="#top"
-          onClick={(e) => {
-            e.preventDefault();
-            handleSealAndReopen();
-          }}
-          className="font-display whitespace-nowrap shrink-0 text-lg font-semibold tracking-tight text-[#4A1D32] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#A62C5C]"
-        >
-          Loopy Love Note
-        </a>
-
-        <nav
-          aria-label="Keepsake actions"
-          className="flex items-center gap-4 text-sm font-medium text-[#6B3A50] sm:gap-6"
-        >
-          <button
-            type="button"
-            onClick={() => setGalleryOpen(true)}
-            className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors hover:text-[#A62C5C] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#A62C5C]"
-          >
-            <ImageIcon className="h-4 w-4 shrink-0" />
-            <span>Photos</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setMotionPaused((prev) => !prev)}
-            aria-pressed={motionPaused}
-            className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors hover:text-[#A62C5C] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#A62C5C]"
-          >
-            {motionPaused ? (
-              <>
-                <Play className="h-4 w-4 shrink-0" />
-                <span>Play Swirl</span>
-              </>
-            ) : (
-              <>
-                <Pause className="h-4 w-4 shrink-0" />
-                <span>Pause Swirl</span>
-              </>
-            )}
-          </button>
-        </nav>
-
-        <div className="hidden shrink-0 sm:block">
-          <button
-            type="button"
-            onClick={phase === 'opened' ? handleSealAndReopen : handleOpenEnvelope}
-            className="whitespace-nowrap rounded-full border border-[#E5B8CB] bg-[#FFFCFD]/90 px-4 py-1.5 text-xs font-medium text-[#5A263D] transition-colors hover:bg-[#FFF0F6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A62C5C]"
-          >
-            {phase === 'opened' ? 'Seal Envelope' : 'Open Envelope'}
-          </button>
-        </div>
-      </header>
-
-      {/* Main Centered Stage */}
-      <main
-        id="top"
-        className="relative z-10 flex min-h-[calc(100vh-110px)] w-full flex-col items-center justify-center px-2 pb-4 pt-1"
-      >
+      {/* Clean Centered Stage — Only Envelope, Message & 9 Dancing Emoticons */}
+      <main className="relative z-10 flex w-full flex-col items-center justify-center px-2 py-8">
         {phase === 'opened' ? (
           <LetterCard
             pattern={currentPattern}
-            openCount={openCount}
-            takenToday={takenToday}
-            careStreak={careStreak}
-            onToggleMedicine={handleToggleMedicine}
             onSealAndReopen={handleSealAndReopen}
             onNextPattern={handleNextPattern}
-            onOpenGallery={() => setGalleryOpen(true)}
             onEmoticonCelebrate={handleEmoticonCelebrate}
           />
         ) : (
           <EnvelopeStage
             isOpening={phase === 'opening'}
             pattern={currentPattern}
-            nextPatternName={upcomingPattern.name}
             openCount={openCount}
             onOpen={handleOpenEnvelope}
           />
         )}
       </main>
 
-      {/* Quiet footer */}
-      <footer className="relative z-10 pb-4 pt-1 text-center text-xs text-[#7A495F]">
-        Made with love to make you smile every day
-      </footer>
-
-      {/* Confetti / Hearts Burst Layer */}
+      {/* Heart & Star Burst Feedback */}
       <HeartBurst trigger={burst} />
-
-      {/* Full Photo Keepsake Gallery */}
-      <GalleryModal isOpen={galleryOpen} onClose={() => setGalleryOpen(false)} />
     </div>
   );
 }

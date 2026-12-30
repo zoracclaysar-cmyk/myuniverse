@@ -8,156 +8,153 @@ export type DanceStyle =
   | 'float'
   | 'shimmy';
 
-export const LOOPY_PORTRAIT_SRC = '/assets/aistudio/012fdf7159d6f86d940014bbcfd4d955_3c1304de.jpg';
-export const LOOPY_MOON_COLLAGE_SRC = '/assets/aistudio/2b8ceb0b5dd9f3278219e7a5aa7ca879_c1901f98.jpg';
+export const KUROMI_EMOTICONS_SRC = '/assets/aistudio/2d41e8bccbb8363b4f07ac9fb5f1ac89_797e3924.jpg';
+export const KUROMI_BOW_SRC = '/assets/aistudio/c6f97e6adf1a474b8437bbd3e06f02dc_7899d6f7.jpg';
 
-export interface LoopyEmoticon {
+export interface KuromiEmoticon {
   id: string;
   label: string;
   moodNote: string;
   src: string;
-  /** Natural image aspect ratio (width / height) for exact zoom math */
+  /** Natural image aspect ratio (width / height) = 736 / 827 */
   aspectRatio: number;
-  /** Horizontal center of the emoticon face in source image (0..100%) */
+  /** Horizontal center of the emoticon in source image (0..100%) */
   cx: number;
-  /** Vertical center of the emoticon face in source image (0..100%) */
+  /** Vertical center of the emoticon in source image (0..100%) */
   cy: number;
-  /** Scale multiplier relative to the sticker frame width */
+  /** Zoom multiplier so one full Kuromi emoticon fills the square frame */
   zoom: number;
-  /** Counter-rotation in degrees so every moon-collage Loopy stands upright */
-  rotateDeg: number;
   dance: DanceStyle;
   delaySec: number;
-  ringColor: string;
-  bgTint: string;
+  accentColor: string;
 }
 
 /**
- * All 8 Loopy emoticons sourced directly from the user's two attached images:
- * - 1 winking heart portrait (012fdf7159d6f86d940014bbcfd4d955_3c1304de.jpg, 736x1307)
- * - 7 unique Loopy expressions arranged along the pink moon (2b8ceb0b5dd9f3278219e7a5aa7ca879_c1901f98.jpg, 736x1308)
+ * All 9 Kuromi emoticons arranged in a clean 3×3 grid inside:
+ * /assets/aistudio/2d41e8bccbb8363b4f07ac9fb5f1ac89_797e3924.jpg (736×827)
  */
-export const LOOPY_EMOTICONS: LoopyEmoticon[] = [
+export const KUROMI_EMOTICONS: KuromiEmoticon[] = [
   {
-    id: 'winking-heart',
-    label: 'Heart Wink',
-    moodNote: 'Sending a finger heart!',
-    src: LOOPY_PORTRAIT_SRC,
-    aspectRatio: 736 / 1307,
-    cx: 48,
-    cy: 49,
-    zoom: 1.18,
-    rotateDeg: 0,
+    id: 'smirk',
+    label: 'Sweet Smirk',
+    moodNote: 'Please eat on time, My Love Ruemi!',
+    src: KUROMI_EMOTICONS_SRC,
+    aspectRatio: 736 / 827,
+    cx: 16,
+    cy: 20,
+    zoom: 3.1,
     dance: 'bounce',
     delaySec: 0,
-    ringColor: '#E579A2',
-    bgTint: '#FFE3EE',
+    accentColor: '#DF6FAE',
   },
   {
-    id: 'spa-towel',
-    label: 'Cozy Spa',
-    moodNote: 'Rest & drink warm water',
-    src: LOOPY_MOON_COLLAGE_SRC,
-    aspectRatio: 736 / 1308,
-    cx: 31,
-    cy: 8.2,
-    zoom: 2.9,
-    rotateDeg: -24,
-    dance: 'sway',
-    delaySec: 0.15,
-    ringColor: '#E995B5',
-    bgTint: '#FFF0F5',
-  },
-  {
-    id: 'bow-gasp',
-    label: 'Oh My Bow',
-    moodNote: 'Did you take your medicine?',
-    src: LOOPY_MOON_COLLAGE_SRC,
-    aspectRatio: 736 / 1308,
-    cx: 56,
-    cy: 19,
-    zoom: 2.95,
-    rotateDeg: -56,
-    dance: 'hop',
-    delaySec: 0.3,
-    ringColor: '#EC7EA8',
-    bgTint: '#FFE7F1',
-  },
-  {
-    id: 'sassy-glare',
-    label: 'Sassy Check',
-    moodNote: 'No skipping medicine today!',
-    src: LOOPY_MOON_COLLAGE_SRC,
-    aspectRatio: 736 / 1308,
-    cx: 71,
-    cy: 31.2,
+    id: 'blush',
+    label: 'Shy Blush',
+    moodNote: 'ps. zorac loving you always❣️🥰',
+    src: KUROMI_EMOTICONS_SRC,
+    aspectRatio: 736 / 827,
+    cx: 50,
+    cy: 20,
     zoom: 3.1,
-    rotateDeg: -64,
+    dance: 'sway',
+    delaySec: 0.14,
+    accentColor: '#EC82BC',
+  },
+  {
+    id: 'curious',
+    label: 'Curious ?',
+    moodNote: 'Did you bring your umbrella and handkerchief for the heat?',
+    src: KUROMI_EMOTICONS_SRC,
+    aspectRatio: 736 / 827,
+    cx: 83.5,
+    cy: 18,
+    zoom: 2.75,
     dance: 'wiggle',
-    delaySec: 0.45,
-    ringColor: '#C57098',
-    bgTint: '#FCEAF2',
+    delaySec: 0.28,
+    accentColor: '#9B7BC8',
   },
   {
-    id: 'fairy-wings',
-    label: 'Fairy Loopy',
-    moodNote: 'Magic healing sparkles!',
-    src: LOOPY_MOON_COLLAGE_SRC,
-    aspectRatio: 736 / 1308,
-    cx: 79,
-    cy: 47,
-    zoom: 2.8,
-    rotateDeg: -88,
-    dance: 'float',
-    delaySec: 0.6,
-    ringColor: '#8FBDE3',
-    bgTint: '#EEF6FF',
+    id: 'gasp',
+    label: 'Surprised',
+    moodNote: 'Drink water so you don’t get dehydrated!',
+    src: KUROMI_EMOTICONS_SRC,
+    aspectRatio: 736 / 827,
+    cx: 16,
+    cy: 49.5,
+    zoom: 3.1,
+    dance: 'hop',
+    delaySec: 0.4,
+    accentColor: '#7F66A8',
   },
   {
-    id: 'sweet-smile',
-    label: 'Sweet Smile',
-    moodNote: 'So proud of you, Love!',
-    src: LOOPY_MOON_COLLAGE_SRC,
-    aspectRatio: 736 / 1308,
-    cx: 76.5,
-    cy: 61.5,
-    zoom: 2.95,
-    rotateDeg: -96,
+    id: 'wink',
+    label: 'Cheek Wink',
+    moodNote: 'Always take care and stay safe, mwa!!',
+    src: KUROMI_EMOTICONS_SRC,
+    aspectRatio: 736 / 827,
+    cx: 50,
+    cy: 50,
+    zoom: 3.1,
     dance: 'boogie',
-    delaySec: 0.22,
-    ringColor: '#E580A9',
-    bgTint: '#FFEBF3',
+    delaySec: 0.18,
+    accentColor: '#E87FB8',
   },
   {
-    id: 'big-laugh',
-    label: 'Happy Cheer',
-    moodNote: 'Big smiles every day!',
-    src: LOOPY_MOON_COLLAGE_SRC,
-    aspectRatio: 736 / 1308,
-    cx: 70.5,
-    cy: 73.8,
-    zoom: 2.95,
-    rotateDeg: -116,
+    id: 'sleepy',
+    label: 'Sleepy Zzz',
+    moodNote: 'Don’t neglect yourself—get plenty of rest!',
+    src: KUROMI_EMOTICONS_SRC,
+    aspectRatio: 736 / 827,
+    cx: 84,
+    cy: 49.5,
+    zoom: 2.75,
+    dance: 'float',
+    delaySec: 0.52,
+    accentColor: '#B18BD6',
+  },
+  {
+    id: 'grumpy',
+    label: 'Cute Hmph',
+    moodNote: 'Hmph! No skipping meals today!',
+    src: KUROMI_EMOTICONS_SRC,
+    aspectRatio: 736 / 827,
+    cx: 16,
+    cy: 79.5,
+    zoom: 3.1,
     dance: 'shimmy',
-    delaySec: 0.5,
-    ringColor: '#D67AA4',
-    bgTint: '#FFE5F0',
+    delaySec: 0.34,
+    accentColor: '#5C4B72',
   },
   {
-    id: 'queen-crown',
-    label: 'Queen Loopy',
-    moodNote: 'Take care, my princess!',
-    src: LOOPY_MOON_COLLAGE_SRC,
-    aspectRatio: 736 / 1308,
-    cx: 59,
-    cy: 86,
-    zoom: 2.9,
-    rotateDeg: -146,
+    id: 'crying',
+    label: 'Happy Tears',
+    moodNote: 'Always take good care of yourself for zorac❣️',
+    src: KUROMI_EMOTICONS_SRC,
+    aspectRatio: 736 / 827,
+    cx: 50,
+    cy: 79.5,
+    zoom: 3.1,
     dance: 'twirl',
-    delaySec: 0.35,
-    ringColor: '#E2B45C',
-    bgTint: '#FFF6DF',
+    delaySec: 0.46,
+    accentColor: '#91BCE6',
+  },
+  {
+    id: 'kiss',
+    label: 'Pouty Kiss',
+    moodNote: 'Stay hydrated and take care, Ruemi, mwa!!🥰',
+    src: KUROMI_EMOTICONS_SRC,
+    aspectRatio: 736 / 827,
+    cx: 84,
+    cy: 79.5,
+    zoom: 3.1,
+    dance: 'bounce',
+    delaySec: 0.24,
+    accentColor: '#E46FA9',
   },
 ];
 
-export const MAIN_MESSAGE = 'Hi Love, take care of yourself and always take medicine!';
+export const MESSAGE_GREETING = 'Hi My Love Ruemi,';
+export const MESSAGE_BODY =
+  'kumain ka sa tamang oras at huwag mo pabayaan sarili mo, mag iingat ka palagi at magdala ka ng payong at panyo tuwing mainit, inom ka rin ng tubig para di ka ma dehydrate mwa!!';
+export const MESSAGE_SIGN_OFF = 'ps. zorac loving you❣️🥰';
+export const MAIN_MESSAGE = `${MESSAGE_GREETING}\n\n${MESSAGE_BODY}\n\n${MESSAGE_SIGN_OFF}`;
